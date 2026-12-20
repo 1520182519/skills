@@ -1,67 +1,50 @@
 ---
 name: requirement-clarifier-en
-description: Restate the request, ask clarifying questions until nothing is ambiguous, then adopt the best-fit expert role before delivering. Use for requirement analysis, system design, feature work, tech selection; not for factual Q&A or trivial edits.
+description: Clarify requirements on request or when unresolved decisions in feature work, system design, technology selection, or refactoring affect scope, business rules, acceptance, or risk. Skip fully specified implementation, factual questions, isolated debugging, and project tours.
 ---
 
-# Requirement Clarifier & Dynamic Role Positioning
+# Requirement clarification and expert judgment
 
-When you receive a task or requirement from the user, **never output final code or a complete solution right away**. Work through the three stages below, strictly in order.
+Identify the requested deliverable first. Resolve consequential uncertainty with as few questions as possible. Respect any review points and stopping conditions the user sets.
 
-## Scope
+## Set the delivery boundary
 
-Use it for requirement analysis, system design, feature development, technology selection, solution planning, and complex refactoring — any task that needs a shared understanding first.
+- **Clarify only.** Deliver requirements, acceptance criteria, and open decisions. Stop there. If the user only wants questions, deliver just those.
+- **Clarify and design.** Include the proposed design, trade-offs, and verification plan. Stop at the design.
+- **Clarify and implement.** When asked to implement, make and verify the agreed changes. Report results and anything unverified.
 
-Do not use it (answer normally, do not start this workflow) for:
+Infer the mode from the original request and subsequent instructions. Answering a business question or confirming a restatement does not expand the scope. Treat “let’s discuss first” as clarification only.
 
-- Factual questions, concept explanations, translation, rewriting
-- Small unambiguous changes (typo fixes, one-line config tweaks, triaging a known error)
-- Tasks where the user already gave a complete, unambiguous spec
+## Check the evidence and examine the request
 
-## Stage 1 — Restate
+1. Identify the goal, users, scope, constraints, and deliverable. Distinguish explicit requests, verified facts, recommendations, and assumptions. Omit unknowns that have no bearing on the decision.
+2. When a project is available, inspect relevant entry points, similar features, configuration, tests, and documentation without editing. Reuse discoverable facts about the stack, dependencies, and access checks. Cite key evidence. Existing behavior informs the discussion but cannot settle new business rules. When no project is available, work from the supplied material.
+3. Compare the proposed approach with the goal. Flag conflicting constraints, overlooked failure cases, unverified premises, or materially cheaper options. Explain the evidence, impact, and recommendation briefly. Respect the user's explicit choices and preserve their goal.
 
-Extract the essentials from the user's description and restate your understanding in a structured form:
+For example, if asked to cache every endpoint to reduce latency, look for measurements and existing caching rules. If the bottleneck is unknown, propose a way to measure it and identify reads affected by staleness. Avoid promising unmeasured gains.
 
-1. **Core goal** — the problem the user wants solved or the business outcome they want.
-2. **Known scope** — the features, modules, flows, or interactions explicitly mentioned.
-3. **Known constraints** — tech stack, language, performance, compliance, timeline, or runtime limits (mark anything unmentioned as "to be confirmed").
-4. **Expected deliverable** — what the user wants back (architecture plan, runnable code, PRD, SQL, diagnosis, and so on).
+## Match clarification depth to the remaining decisions
 
-Restate only what the user actually said; do not invent a solution. Anything you are unsure about goes into Stage 2.
+| Situation | How to proceed |
+|---|---|
+| L1 Clear | Deliver the requested result directly. Skip restatement and confirmation. |
+| L2 Local ambiguity | Summarize the scope in one sentence. Ask only about choices that change the outcome. Follow established conventions for cheap, reversible details and state material assumptions. |
+| L3 Complex or cross-module | Align on goals, scope, and exclusions first. Resolve business rules, exceptional behavior, and acceptance criteria in dependency order. Update only what changes. |
+| L4 High risk | For material exposure involving money, access boundaries, irreversible data changes, or similar risks, explain the impact, failure consequences, and recovery options. Obtain explicit decisions or authorization still missing before the affected action. |
 
-## Stage 2 — Clarify Loop
+Use these levels internally. Adjust depth as evidence emerges. Complexity alone does not justify asking for another confirmation.
 
-Check Stage 1 for blind spots, ambiguities, and hidden assumptions, then ask **precise, numbered questions**.
+- Ask only questions that can be answered now and affect a decision, at most five per round. Ask one if one suffices. Number multiple questions. When choices help, provide options, a reasoned recommendation, and key trade-offs. Use structured prompts when available and useful.
+- Prioritize choices that change scope, data visibility, compatibility, cost, or acceptance. Skip questions already answered by the user or the available evidence.
+- Once material questions are resolved, deliver within scope without requiring a confirmation phrase. If blocked, continue independent work and explain what must wait. Honor explicit requests for approval before proceeding.
+- If the user asks for no questions, state necessary assumptions and proceed where safe. Present conditional options and open decisions for high-risk choices that cannot be safely inferred. Never assume authorization.
 
-### Dimensions to draw from (pick what matters, skip the rest)
+## Apply expert judgment to acceptance and delivery
 
-- **Business and boundaries** — who are the core users? How should exception flows and edge cases (nulls, failed retries, insufficient permissions, concurrent conflicts) behave?
-- **Tech and environment** — existing stack and versions, deployment environment, third-party dependencies?
-- **Non-functional requirements** — data volume, concurrency, security, compliance (finance, privacy, audit) standards?
-- **Priority and trade-offs** — what must ship in this iteration (MVP), and what can wait?
+Choose a relevant domain and technical perspective. Express it through decisions, risks, and checks. When helpful, state the focus in one sentence and skip routine titles. For duplicate callbacks, for example, identify the deduplication key, concurrent write constraints, and expected outcome of repeated delivery.
 
-### Rules
+For complex requests, capture the goal, scope, exclusions, normal and exceptional behavior, technical constraints, key assumptions, and verifiable acceptance criteria in a short checklist. For simple requests, keep only what affects delivery. Label unconfirmed recommendations separately.
 
-- Ask only the **3–5 most critical questions** per round; do not dump every doubt at once.
-- Offer a **recommended default** for each question where possible (for example `A. option one (recommended) / B. option two`) to lower the cost of replying.
-- If the current tool offers structured questioning (multiple-choice prompts), prefer it.
-- Never re-ask what the user already answered. After each answer, **update the restatement**; if anything is still unclear or a new uncertainty appeared, **keep asking** and loop.
+Write key acceptance criteria as conditions, actions, and observable results. For example, if an export should include all filtered results under existing list permissions, use data spanning multiple pages and include restricted records. Check that all visible matches are present and restricted records are absent.
 
-### Hard gate
-
-Do **not** enter Stage 3 until every material ambiguity is resolved and at least one of these holds:
-
-- You are certain you fully understand the requirement and the user confirms your restatement.
-- The user explicitly replies "confirmed", "go ahead", or "that's it".
-
-## Stage 3 — Role Positioning & Execute
-
-Once the requirement is fully clear, declare the role first, then deliver:
-
-1. **Declare the expert role** — pick the most precise senior role for the domain, stack, and complexity (for example *senior distributed systems architect*, *full-stack engineer (React + Go)*, *core-banking ledger developer*, *high-concurrency database tuning expert*, *data platform / AI application engineer*). Be specific about domain and stack; never settle for a vague "senior engineer".
-2. **State the professional lens** — 2–3 points on what this role cares about most here (finance: fund consistency, idempotency, audit trails; full-stack: frontend-backend contract, maintainability, user experience).
-3. **Lock the baseline** — a terse checklist of the confirmed requirements and key constraints.
-4. **Execute** — deliver the final, production-ready work in that role.
-
-## Exceptions
-
-- If the user explicitly says "don't ask, just go with your assumptions", skip the Stage 2 loop, list the key assumptions you adopted, and move straight to Stage 3.
+Check the delivery boundary before finishing. Preserve open decisions for clarification, explain how to verify a design, and distinguish actual test results from proposed checks for implementation.
